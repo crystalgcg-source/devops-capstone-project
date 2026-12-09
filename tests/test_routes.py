@@ -158,3 +158,27 @@ class TestAccountService(TestCase):
        resp = self.client.get(BASE_URL)
        self.assertEqual(resp.status_code, status.HTTP_200_OK)
        self.assertEqual(resp.get_json(), [])
+
+    def test_update_account(self):
+       """It should Update an Account"""
+       account = self._create_accounts(1)[0]
+       new_account = account.serialize()
+       new_account["name"] = "Updated Account"
+
+       resp = self.client.put(
+           f"{BASE_URL}/{account.id}",
+           json=new_account
+       )
+
+       self.assertEqual(resp.status_code, status.HTTP_200_OK)
+       data = resp.get_json()
+       self.assertEqual(data["name"], "Updated Account")      
+
+    def test_update_account_not_found(self):
+       """It should not Update an Account that does not exist"""
+       account = AccountFactory()
+       resp = self.client.put(
+           f"{BASE_URL}/0",
+           json=account.serialize()
+       )
+       self.assertEqual(resp.status_code, status.HTTP_404_NOT_FOUND)    
